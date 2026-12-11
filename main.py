@@ -48,10 +48,10 @@ def main() -> None:
         print(f"Best validation MAE: {study.best_value:.6f}")
         print(f"Artifacts: {result['output_dir']}")
     else:
-        print("Federated experiment skeleton ready")
-        print(f"Mode: {config['project']['mode']}")
-        print(f"Rounds: {config['federated']['rounds']}")
-        print("Client construction, dataloaders, and Flower simulation are not activated yet.")
+        from experiments.run_federated import run_experiment
+        result = run_experiment(config)
+        print("Federated experiment complete")
+        print(f"Results: {result['output_dir']}")
 
 
 if __name__ == "__main__":

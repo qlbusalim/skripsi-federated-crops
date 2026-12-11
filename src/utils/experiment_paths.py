@@ -41,9 +41,15 @@ def centralized_tuning_dir(config: dict[str, Any]) -> Path:
     return experiment_dir(config, "centralized") / "tuning"
 
 
+def federated_dir(config: dict[str, Any]) -> Path:
+    """Return the stable directory for one federated experiment."""
+    return experiment_dir(config, "federated")
+
+
 __all__ = [
     "centralized_final_dir",
     "centralized_tuning_dir",
+    "federated_dir",
     "experiment_dir",
     "experiment_name",
     "results_root",
