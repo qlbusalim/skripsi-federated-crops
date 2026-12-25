@@ -10,15 +10,15 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-from sklearn.preprocessing import RobustScaler
+from sklearn.preprocessing import MinMaxScaler #testing minmax scaler
 
 
 class TrainOnlyScaler:
 	"""Keep independent scalers for features and the target variable."""
 
 	def __init__(self) -> None:
-		self.feature_scaler = RobustScaler()
-		self.target_scaler = RobustScaler()
+		self.feature_scaler = MinMaxScaler()
+		self.target_scaler = MinMaxScaler()
 
 	@staticmethod
 	def _as_2d(data: Any) -> tuple[np.ndarray, bool]:

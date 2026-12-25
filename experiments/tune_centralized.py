@@ -44,43 +44,50 @@ def _suggest_config(trial: Trial, base_config: dict[str, Any]) -> dict[str, Any]
     tuning = base_config.get("tuning", {})
     search = tuning.get("search_space", {})
 
+    # Model and training values selected by Optuna do not need to be repeated
+    # in the input YAML. Keep only non-tuned runtime defaults here.
+    model_config = config.setdefault("model", {})
+    training_config = config.setdefault("training", {})
+
     def choices(name: str, fallback: list[Any]) -> list[Any]:
         values = search.get(name, fallback)
         if not isinstance(values, list) or not values:
             raise ValueError(f"tuning.search_space.{name} must be a non-empty list")
         return values
 
-    config["model"]["name"] = trial.suggest_categorical(
+    model_config["name"] = trial.suggest_categorical(
         "model_name", choices("model_name", ["rnn", "lstm", "gru", "bilstm", "bigru"])
     )
-    config["model"]["hidden_size"] = trial.suggest_categorical(
+    model_config["hidden_size"] = trial.suggest_categorical(
         "hidden_size", choices("hidden_size", [8, 16, 32])
     )
-    config["model"]["num_layers"] = trial.suggest_categorical(
+    model_config["num_layers"] = trial.suggest_categorical(
         "num_layers", choices("num_layers", [1, 2])
     )
     config["data"]["sequence"]["window_size"] = trial.suggest_categorical(
         "window_size", choices("window_size", [6, 8, 10, 12])
     )
-    config["training"]["optimizer"] = trial.suggest_categorical(
+    training_config["optimizer"] = trial.suggest_categorical(
         "optimizer", choices("optimizer", ["adam", "adamw"])
     )
-    config["training"]["learning_rate"] = trial.suggest_float(
+    training_config["learning_rate"] = trial.suggest_float(
         "learning_rate",
         float(tuning.get("learning_rate_min", 1e-4)),
         float(tuning.get("learning_rate_max", 1e-2)),
         log=True,
     )
-    config["training"]["batch_size"] = trial.suggest_categorical(
+    training_config["batch_size"] = trial.suggest_categorical(
         "batch_size", choices("batch_size", [2, 4, 8])
     )
-    config["training"]["loss"] = trial.suggest_categorical(
+    training_config["loss"] = trial.suggest_categorical(
         "loss", choices("loss", ["mae", "mse"])
     )
-    config["training"]["verbose"] = 0
-    config["training"]["epochs"] = int(tuning.get("epochs", 40))
-    config["training"]["device"] = tuning.get(
-        "device", config["training"].get("device", "auto")
+    training_config["verbose"] = 0
+    training_config["epochs"] = int(
+        tuning.get("epochs", training_config.get("epochs", 40))
+    )
+    training_config["device"] = tuning.get(
+        "device", training_config.get("device", "auto")
     )
     return config
 
@@ -205,14 +212,16 @@ def make_objective(base_config: dict[str, Any]):
 def _write_best_config(config: dict[str, Any], best_params: dict[str, Any], path: Path) -> None:
     """Write the best model/training settings as a reusable config file."""
     best_config = copy.deepcopy(config)
-    best_config["model"]["name"] = best_params["model_name"]
-    best_config["model"]["hidden_size"] = best_params["hidden_size"]
-    best_config["model"]["num_layers"] = best_params["num_layers"]
+    model_config = best_config.setdefault("model", {})
+    training_config = best_config.setdefault("training", {})
+    model_config["name"] = best_params["model_name"]
+    model_config["hidden_size"] = best_params["hidden_size"]
+    model_config["num_layers"] = best_params["num_layers"]
     best_config["data"]["sequence"]["window_size"] = best_params["window_size"]
-    best_config["training"]["optimizer"] = best_params["optimizer"]
-    best_config["training"]["learning_rate"] = best_params["learning_rate"]
-    best_config["training"]["batch_size"] = best_params["batch_size"]
-    best_config["training"]["loss"] = best_params["loss"]
+    training_config["optimizer"] = best_params["optimizer"]
+    training_config["learning_rate"] = best_params["learning_rate"]
+    training_config["batch_size"] = best_params["batch_size"]
+    training_config["loss"] = best_params["loss"]
     best_config.pop("tuning", None)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as handle:
