@@ -1,0 +1,33 @@
+study_name: centralized_bilstm_bigru_minmax_v1
+objective: mean_validation_mae
+best_value: 81822.25009765624
+best_params:
+  model_name: bilstm
+  hidden_size: 16
+  num_layers: 1
+  window_size: 6
+  optimizer: adam
+  learning_rate: 0.007260887339051143
+  batch_size: 2
+  loss: mse
+best_trial_number: 32
+best_trial_user_attributes:
+  mean_validation_mae: 81822.25009765624
+  mean_validation_rmse: 100042.62624178104
+  repeat_0_client_1_validation_mae: 36934.76025390625
+  repeat_0_client_1_validation_rmse: 50048.1744821168
+  repeat_0_client_2_validation_mae: 18433.482421875
+  repeat_0_client_2_validation_rmse: 25848.65249754392
+  repeat_0_client_3_validation_mae: 157740.68229166666
+  repeat_0_client_3_validation_rmse: 172687.61122916208
+  repeat_0_client_4_validation_mae: 91805.51302083333
+  repeat_0_client_4_validation_rmse: 109947.95660283863
+  repeat_0_client_5_validation_mae: 104196.8125
+  repeat_0_client_5_validation_rmse: 141680.73639724375
+  std_validation_mae: 0.0
+  std_validation_rmse: 0.0
+  validation_mae_by_repeat:
+  - 81822.25009765624
+  validation_rmse_by_repeat:
+  - 100042.62624178104
+completed_trials: 50

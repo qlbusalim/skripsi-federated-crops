@@ -53,11 +53,21 @@ class BiLSTM(nn.Module):
         self.fc = nn.Linear(hidden_size * 2, output_size)
 
     def forward(self, x):
-        h0 = torch.zeros(self.num_layers * 2, x.size(0), self.hidden_size).to(x.device)
-        c0 = torch.zeros(self.num_layers * 2, x.size(0), self.hidden_size).to(x.device)
-        out, _ = self.lstm(x, (h0, c0))
-        out = self.fc(out[:, -1, :])
-        return out
+        # h_n shape:
+        # (num_layers * 2, batch_size, hidden_size)
+        _, (h_n, _) = self.lstm(x)
+
+        # Ambil hidden state terakhir dari masing-masing arah
+        forward_hidden = h_n[-2]
+        backward_hidden = h_n[-1]
+
+        # Gabungkan representasi forward dan backward
+        combined = torch.cat(
+            (forward_hidden, backward_hidden),
+            dim=1
+        )
+
+        return self.fc(combined)
     
 class BiGRU(nn.Module):
     def __init__(self, input_size, hidden_size, num_layers, output_size):
@@ -68,7 +78,18 @@ class BiGRU(nn.Module):
         self.fc = nn.Linear(hidden_size * 2, output_size)
 
     def forward(self, x):
-        h0 = torch.zeros(self.num_layers * 2, x.size(0), self.hidden_size).to(x.device)
-        out, _ = self.gru(x, h0)
-        out = self.fc(out[:, -1, :])
-        return out
+        # h_n shape:
+        # (num_layers * 2, batch_size, hidden_size)
+        _, h_n = self.gru(x)
+
+        # Ambil hidden state terakhir dari masing-masing arah
+        forward_hidden = h_n[-2]
+        backward_hidden = h_n[-1]
+
+        # Gabungkan representasi forward dan backward
+        combined = torch.cat(
+            (forward_hidden, backward_hidden),
+            dim=1
+        )
+
+        return self.fc(combined)
